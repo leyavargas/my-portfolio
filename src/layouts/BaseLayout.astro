@@ -28,7 +28,7 @@ const {
   background,
   shareImage,
 } = Astro.props;
-const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — ${currentSite.role}`;
+const pageTitle = title ? `${title} · ${site.name}` : currentSite.role ? `${site.name} — ${currentSite.role}` : site.name;
 
 // Links absolutos con la dirección del sitio que se está construyendo (UX o Brand).
 const canonical = new URL(Astro.url.pathname, currentSite.url).href;

@@ -11,7 +11,7 @@ interface SiteConfig {
   /** Dirección pública del sitio (para links absolutos y la vista previa al compartir). */
   url: string;
   /** Rol en el título de la pestaña: "Leyla Vargas — <role>". */
-  role: string;
+  role?: string;
   /** Descripción para Google y la vista previa al compartir. */
   description: string;
   /** Titular del hero del inicio. Cada elemento es una línea en pantallas anchas. */
@@ -49,7 +49,6 @@ export const sites: Record<SiteId, SiteConfig> = {
   },
   brand: {
     url: 'https://www.leylavargas.net',
-    role: 'Visual Design Lead',
     description: 'Bridging conceptual thinking and scalable visual systems.',
     heroTitle: ['Bridging conceptual thinking', 'and scalable visual systems'],
     // 85% del tamaño normal: así la primera línea cabe completa en laptops y monitores.
