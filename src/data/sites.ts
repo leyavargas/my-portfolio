@@ -62,7 +62,7 @@ export const sites: Record<SiteId, SiteConfig> = {
       ],
     },
     footerLinks: [
-      { label: 'Behance', href: 'https://www.behance.net/leyvsz8659' },
+      { label: 'Behance', href: 'https://www.behance.net/meteorita_' },
     ],
   },
   strategy: {
