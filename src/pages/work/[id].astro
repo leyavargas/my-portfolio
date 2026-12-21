@@ -82,6 +82,12 @@ const facts = [
           </picture>
         )
       }
+      <!-- Flecha al pie del hero: mismo trazo que el menú hamburguesa (1.5px, blanco). Lleva al overview. -->
+      <a class="scroll-cue" href="#overview" aria-label="Scroll to overview">
+        <svg viewBox="0 0 28 14" width="28" height="14" aria-hidden="true">
+          <polyline points="1,1 14,13 27,1" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </a>
     </div>
 
     <div class="sheet">
@@ -180,6 +186,27 @@ const facts = [
   .sheet {
     position: relative;
     z-index: 1;
+  }
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: calc(clamp(1.5rem, 4svh, 2.5rem) - 15px); /* ~15px más abajo */
+    margin-left: -1.5rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: #fff;
+    opacity: 0.85;
+    filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.35)); /* se distingue también sobre imágenes claras */
+    transition: opacity 0.3s ease;
+  }
+  .scroll-cue:hover {
+    opacity: 1;
+  }
+  .scroll-cue svg {
+    display: block;
+    overflow: visible;
   }
   /* Mismo espacio antes de "Next project" (fin del contenido → línea) y después
      (imágenes → footer): --section-end. */

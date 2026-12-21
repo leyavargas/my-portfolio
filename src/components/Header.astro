@@ -297,6 +297,20 @@ const logoText = 'Leyla Vargas';
     display: none;
   }
   @media (max-width: 48rem) {
+    /* En celular las pastillas se ven de 34px, pero el área táctil sigue siendo de 44px (::after). */
+    .site-nav {
+      --pill-h: 2.125rem;
+      --nav-x: 0.85rem;
+    }
+    .logo {
+      font-size: 0.8rem;
+    }
+    .logo::after,
+    .menu-toggle::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+    }
     .menu-toggle {
       display: inline-flex;
       flex-direction: column;
@@ -304,7 +318,7 @@ const logoText = 'Leyla Vargas';
       gap: 6px;
       width: var(--pill-h);
       height: var(--pill-h);
-      padding: 0 0.7rem;
+      padding: 0 0.55rem;
       border: 0;
       color: #fff;
       cursor: pointer;
@@ -362,10 +376,6 @@ const logoText = 'Leyla Vargas';
       flex-direction: column;
       gap: 0;
       width: 100%;
-    }
-    /* Filas separadas por una línea muy delgada. */
-    li + li {
-      border-top: 1px solid rgb(255 255 255 / 0.18);
     }
     .site-nav nav a,
     .site-nav.menu-open nav a,
