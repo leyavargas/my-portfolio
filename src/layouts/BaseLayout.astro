@@ -74,8 +74,9 @@ const hasSvgIcon = currentSiteId === 'ux';
   </head>
   <body style={background ? `--bg: ${background}` : undefined}>
     <a class="skip" href="#main">Skip to content</a>
-    {!hideHeader && <Header overlay={overlayHeader} />}
-    <main id="main">
+    {!hideHeader && <Header />}
+    <!-- El nav es fijo: en páginas sin hero (p. ej. About) el contenido empieza debajo de la pastilla. -->
+    <main id="main" class:list={{ 'below-nav': !hideHeader && !overlayHeader }}>
       <slot />
     </main>
     <Footer />
@@ -85,6 +86,9 @@ const hasSvgIcon = currentSiteId === 'ux';
 <style>
   main {
     padding-bottom: 6rem;
+  }
+  main.below-nav {
+    padding-top: calc(var(--nav-h) + clamp(0.75rem, 1.5vw, 1.25rem));
   }
   .skip {
     position: absolute;

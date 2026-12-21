@@ -1,25 +1,19 @@
 ---
 import { site } from '../data/site';
 
-// En escritorio solo se ve About (el trabajo está en el inicio y se vuelve con el logo).
-// Work y Contact aparecen solo en el menú de hamburguesa en móvil.
+// Nav en forma de pastilla: LEYLA VARGAS a la izquierda; Work, About y Contact a la derecha.
 const links = [
-  { href: '/#work', label: 'Work', mobileOnly: true },
+  { href: '/#work', label: 'Work' },
   { href: '/about', label: 'About' },
-  { href: '#contact', label: 'Contact', mobileOnly: true },
+  { href: '#contact', label: 'Contact' },
 ];
 const path = Astro.url.pathname;
 const logoText = 'Leyla Vargas';
 
-interface Props {
-  /** Nav transparente con texto blanco, encima del hero (inicio y proyectos). */
-  overlay?: boolean;
-}
-const { overlay = false } = Astro.props;
 
 ---
 
-<header class:list={['site-nav', { overlay }]}>
+<header class="site-nav">
   <a href="/" class="logo" aria-label={`${site.name}, home`}>
     <span class="roll" aria-hidden="true">
       {[...logoText].map((char, i) => <span class="char" style={`--i: ${i}`}>{char === ' ' ? '\u00a0' : char}</span>)}
@@ -32,8 +26,8 @@ const { overlay = false } = Astro.props;
   <nav id="main-nav" aria-label="Main">
     <ul>
       {
-        links.map(({ href, label, mobileOnly }) => (
-          <li class:list={{ 'mobile-only': mobileOnly }}>
+        links.map(({ href, label }) => (
+          <li>
             <a href={href} aria-label={label} aria-current={path === href ? 'page' : undefined}>
               <span class="roll" aria-hidden="true">
                 {[...label].map((char, i) => <span class="char" style={`--i: ${i}`}>{char}</span>)}
@@ -64,6 +58,41 @@ const { overlay = false } = Astro.props;
   });
   matchMedia('(min-width: 48.001rem)').addEventListener('change', (e) => e.matches && setOpen(false));
 
+  // Pastilla: en páginas con una parte blanca marcada (data-nav-end), acompaña el scroll,
+  // pasa a blanco apenas se empieza a bajar y se oculta al llegar a la parte blanca.
+  const navEnd = document.querySelector<HTMLElement>('[data-nav-end]');
+  if (header && navEnd) {
+    header.classList.add('is-sticky');
+    const update = () => {
+      if (header.classList.contains('menu-open')) return;
+      const navBottom = header.getBoundingClientRect().bottom;
+      header.classList.toggle('is-light', window.scrollY > 40);
+      // data-nav-end="enter": pasa a blanco al empezar a bajar y se oculta cuando la sección
+      // cubre ~40% de la pantalla, antes de llegar a las pastillas.
+      const limit = navEnd.dataset.navEnd === 'enter' ? window.innerHeight * 0.6 : navBottom;
+      header.classList.toggle('is-hidden', navEnd.getBoundingClientRect().top <= limit);
+    };
+    update();
+    // La hoja blanca del inicio se sigue moviendo (con suavizado) después de que termina el scroll:
+    // se revisa en cada cuadro hasta ~1 s después del último scroll, para no dejar el nav visible.
+    let until = 0;
+    let looping = false;
+    const loop = () => {
+      update();
+      if (performance.now() < until) requestAnimationFrame(loop);
+      else looping = false;
+    };
+    const onScroll = () => {
+      until = performance.now() + 1000;
+      if (!looping) {
+        looping = true;
+        requestAnimationFrame(loop);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
   // Al llegar desde otra página a un ancla (p. ej. /#work), el navegador no siempre baja hasta ella
   // (el hero es sticky y a pantalla completa). Se baja a mano una vez cargado el layout.
   const hashTarget = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -77,16 +106,82 @@ const { overlay = false } = Astro.props;
 </script>
 
 <style>
-  /* Nav sin fondo. En páginas con hero va encima de la imagen (.overlay); en el resto ocupa su espacio arriba. */
+  /* Nav en dos pastillas de vidrio difuso, sin borde: LEYLA VARGAS a la izquierda y
+     Work / About / Contact a la derecha (en móvil, la hamburguesa). */
   .site-nav {
-    --nav-x: clamp(1.25rem, 2.6vw, 3.25rem); /* margen del nombre y de About a los bordes */
-    position: relative;
+    --nav-x: clamp(1rem, 1.4vw, 1.25rem); /* espacio interno de las pastillas */
+    --pill-h: 2.5rem; /* alto de las pastillas (más angostas que el nav) */
+    --nav-top: clamp(0.75rem, 1.5vw, 1.25rem);
+    --nav-edge: clamp(1.25rem, 2.6vw, 3.25rem); /* mismo margen a los bordes que el nav de la versión A */
+    --glass: rgb(17 17 17 / 0.3);
+    position: absolute;
+    top: var(--nav-top);
+    left: var(--nav-edge);
+    right: var(--nav-edge);
     z-index: 50;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: var(--nav-h);
+    height: var(--pill-h);
+  }
+  .logo,
+  .menu-toggle {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-radius: 999px;
+    transition: color 0.35s ease, background-color 0.35s ease;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
     padding-inline: var(--nav-x);
+  }
+  /* La pastilla de la derecha es el propio nav (solo en escritorio: en móvil el nav es el panel
+     del menú, que no puede estar dentro de un elemento con vidrio). */
+  @media (min-width: 48.001rem) {
+    nav {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding-inline: var(--nav-x);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      border-radius: 999px;
+      transition: background-color 0.35s ease;
+    }
+    .site-nav.is-light nav {
+      background: rgb(255 255 255 / 0.92);
+    }
+  }
+  /* En páginas con hero (inicio y proyectos) la pastilla acompaña el scroll hasta llegar
+     a la parte blanca, donde se oculta. Antes de eso pasa a blanco (.is-light). */
+  .site-nav.is-sticky {
+    position: fixed;
+    transition: transform 0.4s cubic-bezier(0.33, 0, 0.67, 1), opacity 0.3s ease;
+  }
+  .site-nav.is-hidden {
+    transform: translateY(calc(-100% - 2 * var(--nav-top)));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.33, 0, 0.67, 1), opacity 0.3s ease, visibility 0s linear 0.4s;
+  }
+  .site-nav.is-light .logo,
+  .site-nav.is-light .menu-toggle {
+    background: rgb(255 255 255 / 0.92);
+  }
+  .site-nav.is-light .logo,
+  .site-nav.is-light .menu-toggle,
+  .site-nav.is-light nav a {
+    color: var(--text);
+  }
+  .site-nav .logo,
+  .site-nav nav a,
+  .site-nav .menu-toggle {
+    transition: color 0.35s ease, background-color 0.35s ease;
   }
   .logo {
     font-size: 0.9rem;
@@ -94,11 +189,12 @@ const { overlay = false } = Astro.props;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     line-height: 1;
-    color: var(--text);
+    color: #fff;
     text-decoration: none;
   }
   ul {
     display: flex;
+    gap: clamp(1rem, 1.8vw, 1.75rem);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -107,12 +203,12 @@ const { overlay = false } = Astro.props;
     font-size: 0.9rem; /* ~14px: 2pt menos que el texto base (17px) */
     font-weight: 600;
     text-decoration: none;
-    color: var(--muted);
+    color: rgb(255 255 255 / 0.85);
     transition: color 0.2s;
   }
   nav a:hover,
   nav a[aria-current='page'] {
-    color: var(--text);
+    color: #fff;
   }
   /* En escritorio, LEYLA VARGAS y About a 12px (en celular se mantienen en 0.9rem). */
   @media (min-width: 48.001rem) {
@@ -174,8 +270,7 @@ const { overlay = false } = Astro.props;
   }
 
   /* Hamburguesa: solo en móvil. */
-  .menu-toggle,
-  .mobile-only {
+  .menu-toggle {
     display: none;
   }
   @media (max-width: 48rem) {
@@ -184,13 +279,11 @@ const { overlay = false } = Astro.props;
       flex-direction: column;
       justify-content: center;
       gap: 6px;
-      width: 2.25rem;
-      height: 2.25rem;
-      margin-right: -0.375rem;
-      padding: 0.375rem;
+      width: var(--pill-h);
+      height: var(--pill-h);
+      padding: 0 0.7rem;
       border: 0;
-      background: none;
-      color: var(--text);
+      color: #fff;
       cursor: pointer;
       position: relative;
       z-index: 2;
@@ -237,8 +330,10 @@ const { overlay = false } = Astro.props;
     .site-nav.menu-open .menu-toggle {
       color: #fff;
     }
-    .mobile-only {
-      display: list-item;
+    /* Con el menú abierto, las pastillas se funden con el panel negro. */
+    .site-nav.menu-open .logo,
+    .site-nav.menu-open .menu-toggle {
+      background: transparent;
     }
     ul {
       flex-direction: column;
@@ -263,20 +358,4 @@ const { overlay = false } = Astro.props;
   }
 
 
-  .overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-  }
-  .overlay .logo,
-  .overlay .menu-toggle {
-    color: #fff;
-  }
-  .overlay nav a {
-    color: rgb(255 255 255 / 0.85);
-  }
-  .overlay nav a:hover {
-    color: #fff;
-  }
 </style>
