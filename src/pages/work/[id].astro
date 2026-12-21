@@ -31,7 +31,12 @@ const { Content, headings } = await render(project);
 
 // Menú lateral con los títulos principales (h2), en todos los proyectos que tengan
 // más de una sección.
-const sections = headings.filter((h) => h.depth === 2);
+// Overview e Impact van primero en el menú.
+const sections = [
+  { slug: 'overview', text: 'Overview' },
+  ...(impact.length > 0 ? [{ slug: 'impact', text: 'Impact' }] : []),
+  ...headings.filter((h) => h.depth === 2),
+];
 const showNav = sections.length >= 2;
 
 // El resumen puede tener varios párrafos, separados por una línea en blanco.
@@ -47,9 +52,26 @@ const facts = [
 ].filter((f) => f.value);
 ---
 
-<BaseLayout title={title} description={description} shareImage={cover} hideHeader background="#fff">
+<BaseLayout title={title} description={description} shareImage={cover} background="#fff">
   <article>
-    <div class="hero" style={`background: ${accent}`}>
+    <!-- Encabezado: volver al trabajo, titular grande y datos del proyecto en una fila. -->
+    <header class="case-head container">
+      <GlowButton href="/#work" label="All work" arrowBack class="all-work" />
+      <h1>{title}</h1>
+      <dl class="facts">
+        {
+          facts.map(({ label, value }) => (
+            <div class:list={{ wide: label === 'Role' || label === 'Team' }}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <!-- El hero va debajo del texto: al cargar se ve solo una parte. -->
+    <div class="hero"><div class="hero-frame" style={`background: ${accent}`}>
       {
         coverVideo ? (
           <video
@@ -81,47 +103,9 @@ const facts = [
           </picture>
         )
       }
-      <div class="scroll-hint">
-        <GlowButton href="/" label="Home" arrowBack />
-        <GlowButton href="#overview" label="Scroll" arrowDown />
-      </div>
-    </div>
+    </div></div>
 
-    <!-- Todo lo que sigue sube encima del hero (que queda fijo), como "Work" en el inicio. -->
     <div class="sheet">
-      <header class="overview" id="overview">
-        <div class="container">
-          <h1>{title}</h1>
-          <div class="intro">
-            <dl class="facts">
-              {
-                facts.map(({ label, value }) => (
-                  <div>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-            <div class="summary">
-              {summaryParagraphs.map((paragraph) => <p>{paragraph}</p>)}
-            </div>
-          </div>
-          {
-            impact.length > 0 && (
-              <section class="impact" aria-labelledby="impact-title">
-                <h2 id="impact-title">Impact</h2>
-                <ul>
-                  {impact.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            )
-          }
-        </div>
-      </header>
-
       <div class="body">
         <div class:list={['case-layout', { 'has-nav': showNav }]}>
           {
@@ -142,6 +126,27 @@ const facts = [
               </div>
             )
           }
+          <!-- Overview e Impact: aparecen en el menú lateral como las demás secciones. -->
+          <section class="case-intro container" aria-label="Overview">
+            <div class="intro-row">
+              <h2 class="intro-label" id="overview">Overview</h2>
+              <div class="summary">
+                {summaryParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
+            </div>
+            {
+              impact.length > 0 && (
+                <div class="intro-row">
+                  <h2 class="intro-label" id="impact">Impact</h2>
+                  <ul class="impact">
+                    {impact.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          </section>
           <div class="container prose">
             <Content />
           </div>
@@ -154,13 +159,63 @@ const facts = [
 </BaseLayout>
 
 <style>
-  /* Hero a pantalla completa. Queda fijo al hacer scroll y el overview sube encima. */
-  .hero {
-    position: sticky;
-    top: 0;
-    z-index: 0;
-    height: 100svh;
-    min-height: 28rem;
+  /* Encabezado del caso: botón para volver, titular grande y datos en una fila. */
+  .case-head {
+    /* Márgenes más amplios que los del menú (~58px a 1200px de ancho). */
+    max-width: none;
+    padding-inline: clamp(1.25rem, 4.9vw, 6rem);
+    --title-size: clamp(2.5rem, 9.5vw, 7rem); /* 40px más grande en escritorio (72 → 112px) */
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  /* "All work": píldora chica, blanca con texto oscuro. */
+  .case-head :global(.all-work) {
+    background: #fff;
+    color: var(--text);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    font-size: 0.75rem;
+    padding: 0.45rem 0.95rem;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+  /* Borde fino gris fijo, sin el destello que gira (la animación del texto se mantiene). */
+  .case-head :global(.all-work::before) {
+    background: rgb(0 0 0 / 0.14);
+    animation: none;
+  }
+  .case-head :global(.all-work svg) {
+    width: 9px;
+    height: 9px;
+  }
+  h1 {
+    font-size: var(--title-size);
+    font-weight: 400;
+    margin: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+  }
+  /* Los datos se reparten a lo ancho: el primero al margen izquierdo y el último al derecho. */
+  .facts {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+    margin: 0;
+  }
+  .facts > div {
+    max-width: 24rem;
+  }
+  dt {
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0.4rem 0 0;
+    font-weight: 400;
+  }
+
+  /* Hero a todo el ancho de la pantalla y con su alto natural: la imagen se ve completa. */
+  .hero-frame {
     overflow: hidden;
   }
   .hero picture {
@@ -170,33 +225,10 @@ const facts = [
   .hero video {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
   }
-  /* Botones "Home" y "Scroll" (mismo estilo que "See My Work"), juntos y centrados abajo del hero. */
-  .scroll-hint {
-    position: absolute;
-    display: flex;
-    gap: 1.25rem;
-    left: 50%;
-    bottom: clamp(1rem, 2vw, 1.75rem);
-    transform: translateX(-50%);
-  }
-  /* Los heros de los proyectos son claros: vidrio con un tinte oscuro para que el texto blanco se lea. */
-  .scroll-hint :global(.glow-button) {
-    background: rgb(8 14 30 / 0.32);
-    /* 20% más chico que "See My Work" (texto, padding e ícono). */
-    font-size: calc(clamp(1rem, 1.4vw, 1.15rem) * 0.8);
-    padding: 0.8rem 1.92rem;
-  }
-  .scroll-hint :global(.glow-button svg) {
-    width: 11.2px;
-    height: 11.2px;
-  }
-  /* La hoja que tapa el hero: overview negro + contenido. */
   .sheet {
     position: relative;
-    z-index: 1;
   }
   /* Mismo espacio antes de "Next project" (fin del contenido → línea) y después
      (imágenes → footer): --section-end. */
@@ -209,80 +241,68 @@ const facts = [
     padding-bottom: 0; /* el espacio antes del footer lo da .body */
   }
 
-  .overview {
-    --pad: clamp(4rem, 9vw, 8rem);
-    --title-size: clamp(2.5rem, 7vw, 4.5rem);
-    background: #000;
-    color: #fff;
-    padding-block: var(--pad);
+  /* Overview e Impact en una columna, con titulares como los del resto del caso. */
+  .case-intro {
+    padding-top: clamp(4rem, 8vw, 6rem);
   }
-  h1 {
-    font-size: var(--title-size);
-    font-weight: 400;
-    margin: 0 0 clamp(2rem, 4vw, 3rem);
+  .case-intro + .prose {
+    padding-top: clamp(3rem, 5.5vw, 4.4rem);
   }
-  /* Columnas compartidas por la intro y por Impact, para que queden alineadas. */
-  .overview {
-    --cols: minmax(0, 5fr) minmax(0, 7fr);
-    --col-gap: clamp(2rem, 6vw, 6rem);
+  .intro-row + .intro-row {
+    margin-top: clamp(3rem, 5.5vw, 4.4rem);
   }
-  .intro {
-    display: grid;
-    grid-template-columns: var(--cols);
-    gap: 2.5rem var(--col-gap);
-    align-items: start;
+  .intro-label {
+    margin: 0 0 0.7em;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 500;
   }
-  .facts {
-    margin: 0;
-    max-width: 22rem;
-  }
-  .facts div + div {
-    margin-top: 1.5rem; /* 24px entre categorías */
-  }
-  dt {
-    color: rgb(255 255 255 / 0.55);
+  /* Mismo tamaño que el texto del caso. */
+  .summary,
+  .impact {
+    font-size: 1.125rem;
     font-weight: 300;
-  }
-  dd {
-    margin: 0.25rem 0 0;
-    font-weight: 400;
-  }
-  .summary {
-    font-size: 1.3rem;
-    font-weight: 300;
-    line-height: 1.55;
+    line-height: 1.7;
   }
   .summary p {
     margin: 0;
   }
   .summary p + p {
-    margin-top: 1em;
+    margin-top: 1.4em;
   }
-
+  /* Impact en dos columnas. */
   .impact {
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
-    padding-top: clamp(2rem, 4vw, 2.5rem);
-    border-top: 0.5pt solid rgb(255 255 255 / 0.45);
-  }
-  .impact h2 {
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: 500;
-    margin: 0 0 1.75rem;
-  }
-  .impact ul {
     display: grid;
-    grid-template-columns: var(--cols);
-    gap: 1.25rem var(--col-gap);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
     list-style: none;
     margin: 0;
     padding: 0;
-    font-weight: 400; /* mismo peso y tamaño que los valores de Role / Year */
   }
 
   @media (max-width: 48rem) {
-    .intro,
-    .impact ul {
-      grid-template-columns: 1fr;
+    /* En celular: Client y Year lado a lado; Role (y Team) debajo, a todo el ancho. */
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1.5rem;
+    }
+    .facts .wide {
+      grid-column: 1 / -1;
+      order: 1;
+    }
+    .facts {
+      display: grid;
+    }
+    .facts > div {
+      max-width: none;
+    }
+    .summary,
+    .impact {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .intro-label {
+      font-size: 1.625rem; /* 26px, como los titulares del caso en celular */
+      margin-bottom: 1.5rem;
     }
   }
 

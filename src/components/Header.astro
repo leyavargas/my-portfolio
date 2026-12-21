@@ -1,26 +1,43 @@
 ---
 import { site } from '../data/site';
 
-// Sin "Work": en el inicio el trabajo está en la misma página, y desde About se vuelve con el logo.
-const links = [{ href: '/about', label: 'About' }];
+// En escritorio solo se ve About (el trabajo está en el inicio y se vuelve con el logo).
+// Work y Contact aparecen solo en el menú de hamburguesa en móvil.
+const links = [
+  { href: '/#work', label: 'Work', mobileOnly: true },
+  { href: '/about', label: 'About' },
+  { href: '#contact', label: 'Contact', mobileOnly: true },
+];
 const path = Astro.url.pathname;
+const logoText = 'Leyla Vargas';
 
 interface Props {
-  /** Nav transparente con texto blanco, encima del hero. */
+  /** Nav transparente con texto blanco, encima del hero (inicio y proyectos). */
   overlay?: boolean;
 }
 const { overlay = false } = Astro.props;
+
 ---
 
-<header class:list={['container', { overlay }]}>
-  <a href="/" class="logo" aria-label={`${site.name}, home`}>Leyla</a>
-  <nav aria-label="Main">
+<header class:list={['site-nav', { overlay }]}>
+  <a href="/" class="logo" aria-label={`${site.name}, home`}>
+    <span class="roll" aria-hidden="true">
+      {[...logoText].map((char, i) => <span class="char" style={`--i: ${i}`}>{char === ' ' ? '\u00a0' : char}</span>)}
+    </span>
+  </a>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
+  <nav id="main-nav" aria-label="Main">
     <ul>
       {
-        links.map(({ href, label }) => (
-          <li>
-            <a href={href} aria-current={path === href ? 'page' : undefined}>
-              {label}
+        links.map(({ href, label, mobileOnly }) => (
+          <li class:list={{ 'mobile-only': mobileOnly }}>
+            <a href={href} aria-label={label} aria-current={path === href ? 'page' : undefined}>
+              <span class="roll" aria-hidden="true">
+                {[...label].map((char, i) => <span class="char" style={`--i: ${i}`}>{char}</span>)}
+              </span>
             </a>
           </li>
         ))
@@ -29,25 +46,59 @@ const { overlay = false } = Astro.props;
   </nav>
 </header>
 
+<script>
+  // Menú de hamburguesa en móvil: abre un panel a pantalla completa.
+  const header = document.querySelector<HTMLElement>('header.site-nav');
+  const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  const setOpen = (open: boolean) => {
+    if (!header || !toggle) return;
+    header.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('menu-open')));
+  header?.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+  matchMedia('(min-width: 48.001rem)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  // Al llegar desde otra página a un ancla (p. ej. /#work), el navegador no siempre baja hasta ella
+  // (el hero es sticky y a pantalla completa). Se baja a mano una vez cargado el layout.
+  const hashTarget = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (hashTarget) {
+    requestAnimationFrame(() => {
+      if (Math.abs(hashTarget.getBoundingClientRect().top) > 2) {
+        window.scrollTo({ top: hashTarget.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+      }
+    });
+  }
+</script>
+
 <style>
-  header {
+  /* Nav sin fondo. En páginas con hero va encima de la imagen (.overlay); en el resto ocupa su espacio arriba. */
+  .site-nav {
+    --nav-x: clamp(1.25rem, 2.6vw, 3.25rem); /* margen del nombre y de About a los bordes */
+    position: relative;
+    z-index: 50;
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
     justify-content: space-between;
     align-items: center;
-    padding-block: 1.5rem;
+    height: var(--nav-h);
+    padding-inline: var(--nav-x);
   }
   .logo {
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     line-height: 1;
     color: var(--text);
     text-decoration: none;
   }
   ul {
     display: flex;
-    gap: clamp(1rem, 3vw, 2rem);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -63,15 +114,163 @@ const { overlay = false } = Astro.props;
   nav a[aria-current='page'] {
     color: var(--text);
   }
+  /* En escritorio, LEYLA VARGAS y About a 12px (en celular se mantienen en 0.9rem). */
+  @media (min-width: 48.001rem) {
+    .logo,
+    nav a {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Al hover, las letras "ruedan" una por una, como en See My Work (GlowButton),
+     pero con un recorrido más corto para que el salto sea más sutil. */
+  .roll {
+    display: inline-flex;
+    overflow: hidden;
+    padding-block: 0.15em;
+    margin-block: -0.15em;
+  }
+  .char {
+    display: inline-block;
+  }
+  @media (hover: hover) and (min-width: 48.001rem) {
+    .logo:hover .char,
+    .logo:focus-visible .char,
+    nav a:hover .char,
+    nav a:focus-visible .char {
+      animation: char-roll 0.5s cubic-bezier(0.6, 0, 0.2, 1) both;
+      animation-delay: calc(var(--i) * 28ms);
+    }
+  }
+  @media (hover: hover) and (max-width: 48rem) {
+    .logo:hover .char,
+    .logo:focus-visible .char {
+      animation: char-roll 0.5s cubic-bezier(0.6, 0, 0.2, 1) both;
+      animation-delay: calc(var(--i) * 28ms);
+    }
+  }
+  @keyframes char-roll {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    45% {
+      transform: translateY(-50%) rotate(-4deg);
+      opacity: 0;
+    }
+    46% {
+      transform: translateY(50%) rotate(4deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .char {
+      animation: none !important;
+    }
+  }
+
+  /* Hamburguesa: solo en móvil. */
+  .menu-toggle,
+  .mobile-only {
+    display: none;
+  }
+  @media (max-width: 48rem) {
+    .menu-toggle {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      width: 2.25rem;
+      height: 2.25rem;
+      margin-right: -0.375rem;
+      padding: 0.375rem;
+      border: 0;
+      background: none;
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+    .bar {
+      display: block;
+      width: 100%;
+      height: 1.5px;
+      background: currentColor;
+      transition: transform 0.25s ease;
+    }
+    .menu-open .bar:first-child {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+    .menu-open .bar:last-child {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+    .logo {
+      position: relative;
+      z-index: 2;
+    }
+    nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      padding-inline: var(--gutter);
+      background: #000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s;
+    }
+    .menu-open nav {
+      opacity: 1;
+      visibility: visible;
+    }
+    /* El panel queda por encima de todo el contenido de la página (footer incluido). */
+    .site-nav.menu-open {
+      z-index: 100;
+    }
+    /* Con el menú abierto el panel es negro: el nombre y la X pasan a blanco. */
+    .site-nav.menu-open .logo,
+    .site-nav.menu-open .menu-toggle {
+      color: #fff;
+    }
+    .mobile-only {
+      display: list-item;
+    }
+    ul {
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+    }
+    /* Filas separadas por una línea muy delgada. */
+    li + li {
+      border-top: 1px solid rgb(255 255 255 / 0.18);
+    }
+    .site-nav nav a,
+    .site-nav.menu-open nav a,
+    .site-nav.menu-open nav a:hover,
+    .site-nav nav a[aria-current='page'] {
+      display: block;
+      padding-block: 1rem;
+      font-size: 2.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+  }
+
 
   .overlay {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 10;
   }
-  .overlay .logo {
+  .overlay .logo,
+  .overlay .menu-toggle {
     color: #fff;
   }
   .overlay nav a {

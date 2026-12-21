@@ -12,6 +12,8 @@
   --max: 72rem;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --radius: 1rem;
+  /* Alto de la franja de navegación fija (Header). */
+  --nav-h: 3.5rem;
 }
 
 *,

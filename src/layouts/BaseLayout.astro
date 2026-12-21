@@ -10,10 +10,10 @@ import { getImage } from 'astro:assets';
 interface Props {
   title?: string;
   description?: string;
-  /** El nav se superpone al primer bloque de la página (p. ej. el hero). */
-  overlayHeader?: boolean;
-  /** Página sin nav (p. ej. los casos de estudio, que tienen su propio botón de volver). */
+  /** Página sin nav. */
   hideHeader?: boolean;
+  /** El nav va transparente encima del primer bloque (el hero). */
+  overlayHeader?: boolean;
   /** Color de fondo solo para esta página (sobrescribe --bg). */
   background?: string;
   /** Imagen para la vista previa al compartir (p. ej. la portada del proyecto). */
@@ -23,8 +23,8 @@ interface Props {
 const {
   title,
   description = currentSite.description,
-  overlayHeader = false,
   hideHeader = false,
+  overlayHeader = false,
   background,
   shareImage,
 } = Astro.props;
