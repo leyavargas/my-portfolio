@@ -92,9 +92,9 @@ const projects = await getProjects();
 <style>
   /* Mismo espacio entre la tira, el titular y el botón. */
   :global(.liquid-hero) {
-    /* ~165px en una pantalla de escritorio (≈17% del alto), según la referencia.
-       Se achica en pantallas angostas para que todo quepa. */
-    --hero-gap: max(3rem, min(17svh, 23vw, 11rem));
+    /* Espacio entre la tira de disciplinas y el titular: ~80px en escritorio, para que el bloque
+       (centrado en la pantalla) quede balanceado, con el mismo aire arriba y abajo. */
+    --hero-gap: max(2rem, min(8svh, 10vw, 5rem));
   }
   /* Tira de disciplinas: centrada y separada por puntos pequeños. */
   .hero-copy {
@@ -151,11 +151,15 @@ const projects = await getProjects();
     position: relative;
     z-index: 1;
     background: var(--bg);
-    padding-block: clamp(6rem, 14vw, 11rem);
+    /* Menos espacio arriba: "Work" queda centrado entre el borde de la hoja y las tarjetas. */
+    --work-space: clamp(2.5rem, 5vw, 4rem);
+    padding-top: var(--work-space);
+    padding-bottom: clamp(6rem, 14vw, 11rem);
   }
   #work h2 {
     font-size: clamp(1.75rem, 4vw, 2.5rem);
-    margin-bottom: 2rem;
+    margin-top: 0;
+    margin-bottom: var(--work-space);
   }
   .grid {
     display: grid;

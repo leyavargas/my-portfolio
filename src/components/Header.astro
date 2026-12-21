@@ -1,12 +1,11 @@
 ---
 import { site } from '../data/site';
 
-// En escritorio solo se ve About (el trabajo está en el inicio y se vuelve con el logo).
-// Work y Contact aparecen solo en el menú de hamburguesa en móvil.
+// Work, About y Contact (Contact lleva al footer). En móvil van en el menú de hamburguesa.
 const links = [
-  { href: '/#work', label: 'Work', mobileOnly: true },
+  { href: '/#work', label: 'Work' },
   { href: '/about', label: 'About' },
-  { href: '#contact', label: 'Contact', mobileOnly: true },
+  { href: '#contact', label: 'Contact' },
 ];
 const path = Astro.url.pathname;
 const logoText = 'Leyla Vargas';
@@ -32,8 +31,8 @@ const { overlay = false } = Astro.props;
   <nav id="main-nav" aria-label="Main">
     <ul>
       {
-        links.map(({ href, label, mobileOnly }) => (
-          <li class:list={{ 'mobile-only': mobileOnly }}>
+        links.map(({ href, label }) => (
+          <li>
             <a href={href} aria-label={label} aria-current={path === href ? 'page' : undefined}>
               <span class="roll" aria-hidden="true">
                 {[...label].map((char, i) => <span class="char" style={`--i: ${i}`}>{char}</span>)}
@@ -99,6 +98,7 @@ const { overlay = false } = Astro.props;
   }
   ul {
     display: flex;
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
     list-style: none;
     margin: 0;
     padding: 0;
