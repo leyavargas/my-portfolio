@@ -60,9 +60,12 @@ const logoText = 'Leyla Vargas';
 
   // Pastilla: en páginas con una parte blanca marcada (data-nav-end), acompaña el scroll,
   // pasa a blanco apenas se empieza a bajar y se oculta al llegar a la parte blanca.
+  // Pasado ese punto, reaparece al hacer scroll hacia arriba y se vuelve a ocultar al bajar.
   const navEnd = document.querySelector<HTMLElement>('[data-nav-end]');
   if (header && navEnd) {
     header.classList.add('is-sticky');
+    let lastY = window.scrollY;
+    let revealed = false;
     const update = () => {
       if (header.classList.contains('menu-open')) return;
       const navBottom = header.getBoundingClientRect().bottom;
@@ -70,7 +73,13 @@ const logoText = 'Leyla Vargas';
       // data-nav-end="enter": pasa a blanco al empezar a bajar y se oculta cuando la sección
       // cubre ~40% de la pantalla, antes de llegar a las pastillas.
       const limit = navEnd.dataset.navEnd === 'enter' ? window.innerHeight * 0.6 : navBottom;
-      header.classList.toggle('is-hidden', navEnd.getBoundingClientRect().top <= limit);
+      const past = navEnd.getBoundingClientRect().top <= limit;
+      const dy = window.scrollY - lastY;
+      if (!past) revealed = false;
+      else if (dy < -6) revealed = true; // sube: reaparece
+      else if (dy > 6) revealed = false; // baja: se oculta
+      if (Math.abs(dy) > 6 || !past) lastY = window.scrollY;
+      header.classList.toggle('is-hidden', past && !revealed);
     };
     update();
     // La hoja blanca del inicio se sigue moviendo (con suavizado) después de que termina el scroll:
@@ -172,6 +181,20 @@ const logoText = 'Leyla Vargas';
   .site-nav.is-light .logo,
   .site-nav.is-light .menu-toggle {
     background: rgb(255 255 255 / 0.92);
+  }
+  /* Sombra suave en blanco, para que las pastillas se distingan sobre las partes blancas. */
+  .site-nav.is-light .logo,
+  .site-nav.is-light .menu-toggle {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 18px rgb(0 0 0 / 0.08);
+  }
+  @media (min-width: 48.001rem) {
+    .site-nav.is-light nav {
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 18px rgb(0 0 0 / 0.08);
+    }
+  }
+  .site-nav.menu-open .logo,
+  .site-nav.menu-open .menu-toggle {
+    box-shadow: none;
   }
   .site-nav.is-light .logo,
   .site-nav.is-light .menu-toggle,
