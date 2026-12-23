@@ -20,6 +20,8 @@ const projects = defineCollection({
       year: z.union([z.number(), z.string()]),
       duration: z.string().optional(),
       tools: z.array(z.string()).default([]),
+      // Publicación externa sobre el proyecto: se muestra como "Featured in", con link.
+      featuredIn: z.object({ name: z.string(), url: z.url() }).optional(),
       // Resultados clave que se muestran en la sección Impact del overview.
       impact: z.array(z.string()).default([]),
       cover: image().optional(),

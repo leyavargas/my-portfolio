@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { project, others } = Astro.props;
-const { title, summary, client, role, team, year, cover, coverMobile, coverVideo, coverVideoMobile, accent, impact } = project.data;
+const { title, summary, client, role, team, year, cover, coverMobile, coverVideo, coverVideoMobile, accent, impact, featuredIn } = project.data;
 
 // En pantallas verticales (celular) se usa la versión vertical del hero, si el proyecto la tiene.
 const HERO_MOBILE_MEDIA = '(max-aspect-ratio: 3/4)';
@@ -115,6 +115,16 @@ const facts = [
                   {summaryParagraphs.map((paragraph) => <p>{paragraph}</p>)}
                 </div>
               </div>
+              {
+                featuredIn && (
+                  <div class="intro-row">
+                    <h2 class="intro-label">Featured in</h2>
+                    <a class="featured-link" href={featuredIn.url} target="_blank" rel="noopener noreferrer">
+                      {featuredIn.name} <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                )
+              }
               {
                 impact.length > 0 && (
                   <div class="intro-row">
@@ -271,6 +281,10 @@ const facts = [
   dd {
     margin: 0.4rem 0 0;
     font-weight: 400;
+  }
+  .featured-link {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
   }
   /* Columna de datos y columna de Overview + Impact. Client y Overview empiezan a la misma altura. */
   .intro {

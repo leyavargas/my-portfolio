@@ -33,6 +33,16 @@ const pendingStyle = 'padding: 1rem 1.25rem; border: 2px dashed #e0a100; backgro
       align-content: center;
     }
   }
+  /* En celular, la parte blanca llena la pantalla y el texto queda centrado en ella:
+     mismo espacio arriba (donde va el nav) y abajo. */
+  @media (max-width: 47.99rem) {
+    :global(main.below-nav:has(.about)) {
+      min-height: 100svh;
+      padding-bottom: calc(var(--nav-h) + clamp(0.75rem, 1.5vw, 1.25rem));
+      display: grid;
+      align-content: center;
+    }
+  }
   .about {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -64,6 +74,7 @@ const pendingStyle = 'padding: 1rem 1.25rem; border: 2px dashed #e0a100; backgro
     .about {
       grid-template-columns: 1fr;
       gap: 2.5rem;
+      padding-block: 1.5rem;
     }
     h1 {
       white-space: normal;

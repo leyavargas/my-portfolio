@@ -74,7 +74,7 @@ const hasSvgIcon = currentSiteId === 'ux';
   </head>
   <body style={background ? `--bg: ${background}` : undefined}>
     <a class="skip" href="#main">Skip to content</a>
-    {!hideHeader && <Header />}
+    {!hideHeader && <Header light={!overlayHeader} />}
     <!-- El nav es fijo: en páginas sin hero (p. ej. About) el contenido empieza debajo de la pastilla. -->
     <main id="main" class:list={{ 'below-nav': !hideHeader && !overlayHeader }}>
       <slot />
