@@ -23,25 +23,13 @@ const pendingStyle = 'padding: 1rem 1.25rem; border: 2px dashed #e0a100; backgro
 </BaseLayout>
 
 <style>
-  /* En escritorio, el contenido llena la pantalla debajo del header (~4.7rem) y queda centrado
-     verticalmente: el footer no se asoma al cargar. */
-  @media (min-width: 48rem) {
-    :global(main:has(.about)) {
-      min-height: calc(100svh - 4.5rem);
-      padding-bottom: 0;
-      display: grid;
-      align-content: center;
-    }
-  }
-  /* En celular, la parte blanca llena la pantalla y el texto queda centrado en ella:
-     mismo espacio arriba (donde va el nav) y abajo. */
-  @media (max-width: 47.99rem) {
-    :global(main.below-nav:has(.about)) {
-      min-height: 100svh;
-      padding-bottom: calc(var(--nav-h) + clamp(0.75rem, 1.5vw, 1.25rem));
-      display: grid;
-      align-content: center;
-    }
+  /* La parte blanca llena la pantalla (el footer no se asoma al cargar) y el texto queda
+     centrado en ella: mismo espacio arriba (donde va el nav) y abajo. */
+  :global(main.below-nav:has(.about)) {
+    min-height: 100svh;
+    padding-bottom: calc(var(--nav-h) + clamp(0.75rem, 1.5vw, 1.25rem));
+    display: grid;
+    align-content: center;
   }
   .about {
     display: grid;
