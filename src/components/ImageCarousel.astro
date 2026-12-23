@@ -1,17 +1,20 @@
 ---
 // Carrusel de imágenes para los casos de estudio: una imagen a la vez, a todo el ancho.
 // Se desliza con trackpad/touch, arrastrando con el mouse o con las flechas.
+// En vez de imágenes puede llevar otro contenido (slot), p. ej. los gráficos de SurveyCharts.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
-  images: { src: ImageMetadata; alt: string }[];
+  images?: { src: ImageMetadata; alt: string }[];
+  /** Con contenido propio (slot): máximo de páginas, para los puntos indicadores. */
+  pages?: number;
   label?: string;
   /** Borde gris fino (0.5px, color de las líneas divisorias) alrededor de las imágenes. */
   bordered?: boolean;
 }
 
-const { images, label = 'Image carousel', bordered = false } = Astro.props;
+const { images = [], pages = images.length, label = 'Image carousel', bordered = false } = Astro.props;
 ---
 
 <div class:list={['image-carousel', { bordered }]} data-image-carousel role="region" aria-roledescription="carousel" aria-label={label}>
@@ -23,6 +26,7 @@ const { images, label = 'Image carousel', bordered = false } = Astro.props;
         </figure>
       ))
     }
+    <slot />
   </div>
 
   <button class="arrow prev" type="button" data-prev aria-label="Previous image" disabled>
@@ -37,7 +41,7 @@ const { images, label = 'Image carousel', bordered = false } = Astro.props;
   </button>
 
   <div class="dots" aria-hidden="true">
-    {images.map((_, i) => <span class:list={['dot', { active: i === 0 }]} />)}
+    {Array.from({ length: pages }, (_, i) => <span class:list={['dot', { active: i === 0 }]} />)}
   </div>
 </div>
 
@@ -47,13 +51,16 @@ const { images, label = 'Image carousel', bordered = false } = Astro.props;
     const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
     const dots = [...root.querySelectorAll<HTMLElement>('.dot')];
-    const count = dots.length;
+    // Páginas que hay en este ancho de pantalla (con contenido propio pueden cambiar en celular).
+    let count = dots.length;
 
     const index = () => Math.round(viewport.scrollLeft / viewport.clientWidth);
     const go = (i: number) =>
       viewport.scrollTo({ left: Math.max(0, Math.min(count - 1, i)) * viewport.clientWidth, behavior: 'smooth' });
 
     const update = () => {
+      count = Math.min(dots.length, Math.max(1, Math.round(viewport.scrollWidth / viewport.clientWidth)));
+      dots.forEach((d, k) => (d.hidden = k >= count));
       const i = index();
       prev.disabled = i <= 0;
       next.disabled = i >= count - 1;
@@ -63,6 +70,7 @@ const { images, label = 'Image carousel', bordered = false } = Astro.props;
     prev.addEventListener('click', () => go(index() - 1));
     next.addEventListener('click', () => go(index() + 1));
     viewport.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    window.addEventListener('resize', update);
     viewport.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }

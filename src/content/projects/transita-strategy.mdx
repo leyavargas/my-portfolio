@@ -16,12 +16,12 @@ order: 2
 
 import CaseImage from '../../components/CaseImage.astro';
 import ImageCarousel from '../../components/ImageCarousel.astro';
+import SurveyCharts from '../../components/SurveyCharts.astro';
+import { transitaSurvey } from '../../data/transita-survey';
 import userMatrix from './transita/02-user-matrix-v2.jpg';
 import persona from './transita/03-persona-v2.jpg';
 import outbound from './transita/04-outbound-journey-v3.jpg';
 import returnJourney from './transita/05-return-journey-v3.jpg';
-import surveyCommute from './transita/06-survey-commute-v2.jpg';
-import surveyPriorities from './transita/07-survey-priorities-v2.jpg';
 import ecosystem from './transita/08-solution-ecosystem-v2.jpg';
 import iterations1 from './transita/10-prototype-iterations-1-v2.jpg';
 import finalUi from './transita/12-final-ui-v2.jpg';
@@ -64,17 +64,11 @@ We conducted seven in-depth interviews with in-person workers, followed by a sur
 
 **Key insight:** Public transit users experience a loss of control over their time. Unpredictable schedules, unreliable information, overcrowding, and lengthy transfers force commuters to **plan hours in advance**, sacrificing time, comfort, and peace of mind just to arrive on time.
 
-<ImageCarousel
-  label="Survey results"
-  images={[
-    { src: surveyCommute, alt: 'Survey charts: typical commute time, where 39.3% travel more than an hour, and rainy season travel experience, which 55.7% describe as traumatic or unbearable' },
-    { src: surveyPriorities, alt: 'Survey charts: decisions under time pressure, where 73.8% take an Uber or DiDi, and top priority improvement, led by more frequent bus service at 42.6%' },
-  ]}
-/>
+<SurveyCharts label="Survey results" charts={transitaSurvey} />
 
 The survey confirmed the scale of these challenges:
 
-- **82%** commute at least one hour each way.
+- **82%** commute at least one hour each way (all responses of 1 hour or more combined).
 - **72%** wake up 2–3 hours earlier due to unreliable schedules.
 - **74%** face unexpected costs when buses fail to arrive.
 - **49%** experience chronic stress and anxiety linked to transit uncertainty.

@@ -1,0 +1,221 @@
+---
+// Gráficos de dona en vivo (SVG), dentro del carrusel: dos por página en escritorio, uno en celular.
+// El círculo se completa en sentido horario cuando el gráfico entra en pantalla.
+import ImageCarousel from './ImageCarousel.astro';
+
+interface Props {
+  label: string;
+  charts: { title: string; data: { label: string; value: number; color: string }[] }[];
+}
+const { label, charts } = Astro.props;
+
+const R = 200; // radio exterior
+const RING = 54; // grosor del anillo
+const r = R - RING / 2;
+
+const donuts = charts.map(({ title, data }) => {
+  const total = data.reduce((sum, d) => sum + d.value, 0);
+  let start = 0;
+  const slices = data.map((d) => {
+    const size = (d.value / total) * 100;
+    const mid = start + size / 2;
+    const angle = (mid / 100) * 2 * Math.PI;
+    const x = Math.sin(angle);
+    const y = -Math.cos(angle);
+    // Línea guía: sale del anillo en diagonal y termina horizontal junto a la cifra.
+    // La porción pegada al inicio (arriba) lleva su cifra a la derecha para no chocar con la anterior.
+    const side = x >= 0 || mid > 95 ? 1 : -1;
+    const up = y > 0.6 ? 1 : -1;
+    const x0 = x * (R - 14);
+    const y0 = y * (R - 14);
+    const x1 = x0 + side * 36;
+    const y1 = y0 + up * 28;
+    const x2 = x1 + side * 28;
+    const slice = {
+      ...d,
+      size,
+      start,
+      line: [x0, y0, x1, y1, x2, y1].map((n) => n.toFixed(1)).join(' '),
+      tx: (x2 + side * 12).toFixed(1),
+      ty: y1.toFixed(1),
+      anchor: side > 0 ? 'start' : 'end',
+      at: (mid / 100).toFixed(3),
+    };
+    start += size;
+    return slice;
+  });
+  return { title, slices };
+});
+---
+
+<ImageCarousel label={label} pages={charts.length}>
+  {
+    donuts.map(({ title, slices }, i) => (
+      <figure class="survey-chart" data-survey-chart aria-label={title}>
+        <p class="survey-title">{title}</p>
+        <svg class="survey-donut" viewBox="-345 -250 690 510" aria-hidden="true">
+          <mask id={`survey-sweep-${i}`} maskUnits="userSpaceOnUse" x="-210" y="-210" width="420" height="420">
+            <circle class="sweep" r={r} pathLength="100" transform="rotate(-90)" fill="none" stroke="#fff" stroke-width={RING + 4} />
+          </mask>
+          <g mask={`url(#survey-sweep-${i})`}>
+            {slices.map(({ size, start, color }) => (
+              <circle
+                r={r}
+                pathLength="100"
+                transform="rotate(-90)"
+                fill="none"
+                stroke={color}
+                stroke-width={RING}
+                stroke-dasharray={`${size} ${100 - size}`}
+                stroke-dashoffset={-start}
+              />
+            ))}
+          </g>
+          {slices.map(({ line, tx, ty, anchor, value, at }) => (
+            <g class="value" style={`--at: ${at}`}>
+              <polyline points={line} fill="none" stroke="#8a8f98" stroke-width="1.25" />
+              <text x={tx} y={ty} dy="0.35em" text-anchor={anchor}>{value}%</text>
+            </g>
+          ))}
+        </svg>
+        <ul class="survey-legend">
+          {slices.map(({ label, value, color }) => (
+            <li>
+              <span class="swatch" style={`background: ${color}`} />
+              <span>{label}<span class="sr-only">: {value}%</span></span>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    ))
+  }
+</ImageCarousel>
+
+<script>
+  // Sin JavaScript o con "reducir movimiento", los gráficos se ven completos desde el inicio.
+  const charts = document.querySelectorAll<HTMLElement>('[data-survey-chart]');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(({ isIntersecting, target }) => {
+          if (!isIntersecting) return;
+          target.closest('[data-survey-chart]')?.classList.add('is-drawn');
+          io.unobserve(target);
+        }),
+      { threshold: 0.6 },
+    );
+    charts.forEach((chart) => {
+      chart.classList.add('will-draw');
+      io.observe(chart.querySelector('.survey-donut')!);
+    });
+  }
+</script>
+
+<style>
+  .survey-chart {
+    --draw: 1.8s;
+    position: relative; /* contiene el texto oculto para lectores de pantalla */
+    flex: 0 0 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1rem, 2.5vw, 2rem) clamp(3.5rem, 6vw, 4.5rem);
+    background: #eff3f8;
+    color: #2a2d33;
+  }
+  /* Mismo fondo detrás, para que no se vea una línea entre los dos gráficos. */
+  :global(.image-carousel:has(.survey-chart) .viewport) {
+    background: #eff3f8;
+  }
+  /* Dos gráficos por página: solo el primero de cada par engancha el deslizamiento. */
+  .survey-chart:nth-child(odd) {
+    scroll-snap-align: start;
+  }
+  .survey-chart .survey-title {
+    display: grid;
+    place-items: center;
+    min-height: 2.5em;
+    max-width: 13em;
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .survey-donut {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-block: 1rem 1.5rem;
+  }
+  .survey-donut text {
+    font-size: 26px;
+    font-weight: 400;
+    fill: currentColor;
+  }
+  .survey-chart .survey-legend {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    line-height: 1.35;
+  }
+  .survey-chart .survey-legend li {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+  }
+  .swatch {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    margin-top: 0.275em;
+    border-radius: 50%;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Animación: una máscara recorre el círculo y cada cifra aparece cuando le llega. */
+  .will-draw .sweep {
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+  }
+  .will-draw .value {
+    opacity: 0;
+  }
+  .will-draw.is-drawn .sweep {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--draw) cubic-bezier(0.45, 0.05, 0.4, 1);
+  }
+  .will-draw.is-drawn .value {
+    opacity: 1;
+    transition: opacity 0.4s ease calc(var(--at) * var(--draw));
+  }
+
+  @media (max-width: 48rem) {
+    .survey-chart {
+      flex-basis: 100%;
+      scroll-snap-align: start;
+    }
+    .survey-donut text {
+      font-size: 30px;
+    }
+    /* Un gráfico por página: las flechas bajan junto a los puntos para no tapar las cifras. */
+    :global(.image-carousel:has(.survey-chart) .arrow) {
+      top: auto;
+      bottom: 0.5rem;
+      transform: none;
+    }
+  }
+</style>
