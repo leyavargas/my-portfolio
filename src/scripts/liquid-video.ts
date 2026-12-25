@@ -1,4 +1,4 @@
-// Efecto líquido en WebGL sobre un video: el cursor arrastra la imagen como un
+// Efecto líquido en WebGL sobre un video o una imagen: el cursor arrastra la imagen como un
 // fluido. Un "flow map" de baja resolución guarda la velocidad del cursor, se
 // advecta a sí mismo (remolinos) y se disipa poco a poco.
 
@@ -52,6 +52,7 @@ varying vec2 vUv;
 uniform sampler2D uFlow;
 uniform sampler2D uVideo;
 uniform vec2 uCoverScale;
+uniform float uShade;
 
 void main() {
   vec2 flow = texture2D(uFlow, vUv).xy * 2.0 - 1.0;
@@ -62,8 +63,8 @@ void main() {
   vuv.y = 1.0 - vuv.y;
   vec3 col = texture2D(uVideo, clamp(vuv, 0.0, 1.0)).rgb;
 
-  // Oscurecer un poco el centro para que el texto blanco se lea bien.
-  col *= 1.0 - 0.22 * smoothstep(0.4, 0.0, length((vUv - 0.5) * vec2(0.6, 1.4)));
+  // Oscurecer un poco el centro para que el texto blanco se lea bien (solo con video).
+  col *= 1.0 - uShade * smoothstep(0.4, 0.0, length((vUv - 0.5) * vec2(0.6, 1.4)));
 
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -110,12 +111,15 @@ function target(gl: WebGLRenderingContext) {
 
 export function initLiquidVideo(
   canvas: HTMLCanvasElement,
-  video: HTMLVideoElement,
+  source: HTMLVideoElement | HTMLImageElement,
   /** Elemento que se desliza encima del hero; cuando lo tapa por completo, se pausa. */
   cover?: HTMLElement | null,
 ) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
   if (!gl) return; // Sin WebGL se ve el video normal, sin efecto.
+
+  const video = source instanceof HTMLVideoElement ? source : null;
+  let imageUploaded = false;
 
   const flowProg = program(gl, FLOW_FRAG);
   const mainProg = program(gl, MAIN_FRAG);
@@ -172,10 +176,10 @@ export function initLiquidVideo(
     if (next === visible) return;
     visible = next;
     if (visible) {
-      video.play().catch(() => {});
+      video?.play().catch(() => {});
       requestAnimationFrame(frame);
     } else {
-      video.pause();
+      video?.pause();
     }
   }
   new IntersectionObserver(([entry]) => {
@@ -193,7 +197,8 @@ export function initLiquidVideo(
 
   function frame() {
     if (!gl) return;
-    if (video.readyState < 2) {
+    const ready = source instanceof HTMLVideoElement ? source.readyState >= 2 : source.complete && source.naturalWidth > 0;
+    if (!ready) {
       if (visible) requestAnimationFrame(frame);
       return;
     }
@@ -224,10 +229,18 @@ export function initLiquidVideo(
     gl.uniform1i(mainProg.u('uFlow'), 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, videoTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+    // El video se sube en cada cuadro; la imagen, una sola vez.
+    if (video || !imageUploaded) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+      imageUploaded = true;
+    }
+    gl.uniform1f(mainProg.u('uShade'), video ? 0.22 : 0);
     gl.uniform1i(mainProg.u('uVideo'), 1);
     const canvasAspect = canvas.width / canvas.height;
-    const videoAspect = video.videoWidth / video.videoHeight;
+    const videoAspect =
+      source instanceof HTMLVideoElement
+        ? source.videoWidth / source.videoHeight
+        : source.naturalWidth / source.naturalHeight;
     gl.uniform2f(
       mainProg.u('uCoverScale'),
       canvasAspect < videoAspect ? canvasAspect / videoAspect : 1,
@@ -240,6 +253,6 @@ export function initLiquidVideo(
     if (visible) requestAnimationFrame(frame);
   }
 
-  video.play().catch(() => {});
+  video?.play().catch(() => {});
   requestAnimationFrame(frame);
 }

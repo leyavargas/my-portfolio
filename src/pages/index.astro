@@ -132,6 +132,12 @@ const projects = await getProjects();
     margin: 0;
     text-shadow: 0 2px 30px rgb(0 0 20 / 0.35);
   }
+  :global(.has-image) .disciplines {
+    color: inherit;
+  }
+  :global(.has-image) h1 {
+    text-shadow: none;
+  }
   /* La hoja blanca que sube y tapa el hero (borde recto). */
   /* El salto de línea fijo solo en pantallas anchas; en celular el titular se ajusta solo. */
   .br-wide {

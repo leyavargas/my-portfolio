@@ -99,7 +99,7 @@ const tags = role.split(',').map((tag) => tag.trim()).filter(Boolean);
     white-space: nowrap;
   }
   p {
-    color: var(--muted);
+    color: #4a4a4a; /* más oscuro que el año y los tags, para separar los niveles */
     margin: 0.5rem 0 1rem;
   }
   .tags {
@@ -109,5 +109,8 @@ const tags = role.split(',').map((tag) => tag.trim()).filter(Boolean);
     list-style: none;
     padding: 0;
     margin: 0;
+  }
+  .tags .tag {
+    font-size: 0.75rem; /* 12px */
   }
 </style>

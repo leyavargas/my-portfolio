@@ -1,19 +1,28 @@
 ---
-// Hero a sangre completa: video de fondo con efecto líquido (WebGL) que reacciona al cursor.
+// Hero a sangre completa: video (o imagen, si el sitio define heroImage) de fondo con efecto líquido (WebGL) que reacciona al cursor.
 // Es sticky: al hacer scroll se queda fijo y la sección siguiente sube encima como una hoja.
+import { currentSite } from '../data/sites';
+
+const image = currentSite.heroImage;
 ---
 
-<section class="liquid-hero">
-  <video
-    data-liquid-video
-    src="/hero/cover.mp4"
-    poster="/hero/cover-poster.jpg"
-    muted
-    loop
-    playsinline
-    preload="auto"
-    aria-hidden="true"
-  ></video>
+<section class:list={['liquid-hero', { 'has-image': image }]} style={image ? `--hero-text: ${image.textColor}` : undefined}>
+  {
+    image ? (
+      <img data-liquid-source src={image.src} alt="" fetchpriority="high" />
+    ) : (
+      <video
+        data-liquid-source
+        src="/hero/cover.mp4"
+        poster="/hero/cover-poster.jpg"
+        muted
+        loop
+        playsinline
+        preload="auto"
+        aria-hidden="true"
+      />
+    )
+  }
   <canvas data-liquid aria-hidden="true"></canvas>
   <div class="content">
     <slot />
@@ -27,16 +36,16 @@
 
   document.querySelectorAll<HTMLElement>('.liquid-hero').forEach((hero) => {
     const canvas = hero.querySelector<HTMLCanvasElement>('canvas[data-liquid]');
-    const video = hero.querySelector<HTMLVideoElement>('video[data-liquid-video]');
-    if (!canvas || !video || reduceMotion) return; // Con "reducir movimiento" queda el póster fijo.
+    const source = hero.querySelector<HTMLVideoElement | HTMLImageElement>('[data-liquid-source]');
+    if (!canvas || !source || reduceMotion) return; // Con "reducir movimiento" queda el póster fijo.
     try {
       // La hoja que sube es el siguiente elemento (Astro puede insertar un <script> entre medio).
       let sheet = hero.nextElementSibling;
       while (sheet?.tagName === 'SCRIPT') sheet = sheet.nextElementSibling;
-      initLiquidVideo(canvas, video, sheet as HTMLElement | null);
+      initLiquidVideo(canvas, source, sheet as HTMLElement | null);
     } catch (err) {
       console.warn('Liquid effect disabled:', err);
-      video.play().catch(() => {});
+      if (source instanceof HTMLVideoElement) source.play().catch(() => {});
     }
   });
 </script>
@@ -55,7 +64,13 @@
     background: #05050d;
     touch-action: pan-y;
   }
+  /* Con imagen clara: texto en el color definido por el sitio, sin sombra. */
+  .liquid-hero.has-image {
+    color: var(--hero-text);
+    background: #fff;
+  }
   video,
+  img,
   canvas {
     position: absolute;
     inset: 0;

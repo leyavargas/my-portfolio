@@ -20,6 +20,8 @@ interface SiteConfig {
   disciplines: string[];
   /** Escala del tamaño del titular del hero (1 = tamaño normal). Para frases más largas. */
   heroTitleScale?: number;
+  /** Imagen de fondo del hero (en /public) en lugar del video, y color del texto encima. */
+  heroImage?: { src: string; textColor: string };
   about: {
     title: string;
     paragraphs: string[];
@@ -41,7 +43,7 @@ export const sites: Record<SiteId, SiteConfig> = {
       title: 'Hello, hello!',
       paragraphs: [
         'I’m Leyla, senior designer with 10 years of experience in brand and visual design, now focused on digital product.',
-        'Around 2020, at DiDi, I started applying product thinking to brand work. As Senior Digital Communications Designer, I led two interconnected design systems across eight Latin American markets, using methods like user surveys, heuristic evaluation, and iterative testing.',
+        'Around 2020, at DiDi, I started applying product thinking to brand work. As Senior Marketing Designer focused on Digital Design, I led two interconnected design systems across eight Latin American markets, using methods like user surveys, heuristic evaluation, and iterative testing.',
         'I’m drawn to complex problems that need both systematic thinking and clear visual direction, and I believe good design makes complexity easier to navigate.',
       ],
     },
@@ -51,6 +53,7 @@ export const sites: Record<SiteId, SiteConfig> = {
     url: 'https://www.leylavargas.net',
     description: 'Bridging conceptual thinking and scalable visual systems.',
     heroTitle: ['Bridging conceptual thinking', 'and scalable visual systems'],
+    heroImage: { src: '/hero/cover-image-v2.jpg', textColor: '#43546D' },
     // 85% del tamaño normal: así la primera línea cabe completa en laptops y monitores.
     heroTitleScale: 0.85,
     disciplines: ['Art Direction', 'Illustration', 'Visual Systems'],
