@@ -32,12 +32,16 @@ interface SiteConfig {
   footerLinks: Link[];
 }
 
+/** Imagen del hero del inicio, igual en los tres sitios. */
+const HERO_IMAGE = { src: '/hero/cover-image-v2.jpg', textColor: '#43546D' };
+
 export const sites: Record<SiteId, SiteConfig> = {
   ux: {
     url: 'https://www.leylavargas.com',
     role: 'UX/UI Designer',
     description: 'UX/UI design portfolio: research, design systems and human-centered interfaces.',
     heroTitle: ['Product designer with a', 'background in brand identity'],
+    heroImage: HERO_IMAGE,
     disciplines: ['Product Design', 'UX/UI', 'Visual Systems'],
     about: {
       title: 'Hello, hello!',
@@ -53,7 +57,7 @@ export const sites: Record<SiteId, SiteConfig> = {
     url: 'https://www.leylavargas.net',
     description: 'Bridging conceptual thinking and scalable visual systems.',
     heroTitle: ['Bridging conceptual thinking', 'and scalable visual systems'],
-    heroImage: { src: '/hero/cover-image-v2.jpg', textColor: '#43546D' },
+    heroImage: HERO_IMAGE,
     // 85% del tamaño normal: así la primera línea cabe completa en laptops y monitores.
     heroTitleScale: 0.85,
     disciplines: ['Art Direction', 'Illustration', 'Visual Systems'],
@@ -74,6 +78,7 @@ export const sites: Record<SiteId, SiteConfig> = {
     role: 'Design Strategist',
     description: 'Design strategist turning complex problems into clear decisions.',
     heroTitle: ['Design strategist turning complex', 'problems into clear decisions.'],
+    heroImage: HERO_IMAGE,
     heroTitleScale: 0.85,
     disciplines: ['Design Strategy', 'Research', 'Systems Thinking'],
     about: {
